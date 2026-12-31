@@ -91,7 +91,7 @@ LinkedIn, X / Twitter, Glassdoor, Levels.fyi, and similar sources frequently blo
 Rules for subagents (especially `interviewer-profiler`, `comp-triangulator`, `company-researcher`):
 
 1. **Try `WebFetch` first.** It's cheap and fast.
-2. **On 403 / login wall / Cloudflare / "Sign in to view"** → escalate to Playwright MCP via the `mcp__plugin_playwright_playwright__browser_*` tools:
+2. **On 403 / login wall / Cloudflare / "Sign in to view"** → use Playwright MCP. Claude exposes `mcp__plugin_playwright_playwright__browser_*`. In Codex use the available navigation and snapshot tools.
    - `browser_navigate` to the URL
    - `browser_snapshot` to capture rendered DOM
    - Parse the snapshot for the structured data needed (job titles, tenure, recent posts, comp bands, etc.)

@@ -7,7 +7,7 @@ It uses skills and hooks together as a system — not one feature at a time. Eve
 
 ```
 /weekly-coach                    # Weekly reflection + next-week planning
-  └── pulls charter + sheet + daily logs (public Google export endpoints)
+  └── reads the latest charter, weekly plans and journals across Reflections year folders through the host’s Google connector
   └── reads latest private Garmin data for a dated running summary in the weekly reflection
   └── 6-week patterns + WHY-it-sticks   # interference + immunity-to-change diagnosis
   └── scores last week's coaching moves # intervention ledger — learns what moves sid
@@ -18,7 +18,7 @@ It uses skills and hooks together as a system — not one feature at a time. Eve
   └── hook captures counts + state + intervention-hit-rate + interference to PostHog
 
 /what-did-i-get-done-today       # Nightly 10pm note — accountability + closure for the day
-  └── reads Instinct + own WhatsApp msgs, Gmail, Calendar, Granola, Claude Code + Codex sessions
+  └── reads Instinct + own WhatsApp msgs, Drive journals, Gmail, Calendar, Granola, Claude Code + Codex sessions
   └── writes what-i-got-done/<YYYY>/<DATE>.md, commit + push in private repo
   └── hook sends what_i_got_done to PostHog w/ the full note body + section counts
 

@@ -1,13 +1,11 @@
 ---
 name: weekly-coach
-description: Weekly reflection coach for the user. Triggers on /weekly-coach, "weekly review", "plan my week", "Monday planning", "let's reflect on the week", or when the user says he wants to think through the past week and plan ahead. Pulls annual charter, weekly to-do sheet (all dated tabs), and daily-log monthly docs via public Google export endpoints (no Drive MCP or GCP project); uses private Garmin records when available. Surfaces multi-week patterns (avoidance, breakthroughs, charter coverage), diagnoses WHY items stick (interference + immunity-to-change), learns which coaching moves actually move the user (intervention ledger), writes a single reflection doc to weeks with 2-4 state-scaled major items for next week, asks 3 sharp coach questions back.
+description: Weekly reflection coach for the user. Triggers on /weekly-coach, "weekly review", "plan my week", "Monday planning", "let's reflect on the week", or when the user says he wants to think through the past week and plan ahead. Reads the latest charter, dated weekly tabs and monthly journals across years from Reflections through the host’s Google connector; uses private Garmin records when available. Surfaces multi-week patterns (avoidance, breakthroughs, charter coverage), diagnoses WHY items stick (interference + immunity-to-change), learns which coaching moves actually move the user (intervention ledger), writes a single reflection doc to weeks with 2-4 state-scaled major items for next week, asks 3 sharp coach questions back.
 version: 1.5
 author: the user
-fetcher_script: .claude/scripts/fetch-coach-sources.sh
+source_guide: .claude/scripts/coach-sources.md
 sources:
-  charter_doc_id_env: WEEKLY_COACH_CHARTER_DOC_ID
-  weekly_sheet_id_env: WEEKLY_COACH_SHEET_ID
-  daily_log_folder_id_env: WEEKLY_COACH_DAILY_LOG_FOLDER_ID
+  reflections_root_id_env: WEEKLY_COACH_REFLECTIONS_ROOT_ID
   config_file: .env (gitignored — never commit)
 persistent_files:
   - weeks/<ISO-week>/reflection.md   # per-week reflection, append a new folder each week
@@ -20,7 +18,7 @@ persistent_files:
   - garmin/                          # private Garmin database, symlinked from ai-chief-of-staff-private
 notes:
   - Sheet tabs are named by week-start date (DD-MM-YYYY). Skip non-weekly tabs ("Learning resources", "Curiosities").
-  - Daily-log docs are one Google Doc per month titled " daily log YYYY". Each doc uses the Google Docs Tabs feature (one tab per day). Plain-text export concatenates all tabs.
+  - Daily-log docs are one Google Doc per month titled "Mon daily log YYYY". Read each dated Docs tab.
   - Daily logs are JOURNAL entries, not task records — end-of-day stream-of-thought: what the user did, what caught his attention, moments that stayed. Mine them for STATE, IDENTITY, and ATTENTION — not completion. The sheet is the task record; the log is the state record. Patterns need both.
 ---
 # Weekly Coach Skill
@@ -50,28 +48,22 @@ Length budget:
 - `intervention-ledger.md` — §1 standing register 60 lines max; §2 one table row per push, 6 weeks
 - chat output — TL;DR + 3 patterns + 3 questions. Nothing more.
 ## Workflow
-### Step 1 — Pull source data via fetch script
-Run the helper script in a single Bash call:
+### Step 1 — Read Reflections through the Google connector
 
-```bash
-bash .claude/scripts/fetch-coach-sources.sh
-```
+Follow `.claude/scripts/coach-sources.md` in weekly mode. Use the host's authenticated Drive, Docs and Sheets tools first. The optional `--gws` fallback is only for a missing connector with an existing authorised setup. Never request a CLI login.
 
-It exits with the manifest path on stdout (e.g. `/tmp/weekly-coach/<UTC-ts>/manifest.json`). The manifest points to:
-- `charter.txt` — annual charter (plain text)
-- `sheet/_tabs.json` — list of every sheet tab (name, gid, local CSV path, byte count)
-- `daily/_docs.json` — list of monthly daily-log docs (title, doc id, local txt path)
-**Read the manifest first**, then load only the files you need:
-- **Charter:** read `charter.txt` end-to-end. Extract focus areas / pillars verbatim. These are the lens for every observation and plan item.
-- **Sheet:** from `_tabs.json`, filter to **dated weekly tabs only** (name matches `DD-MM-YYYY`). Sort by date desc. Most recent = prior week (reflection target). Take the next 5 = lookback. Skip "Learning resources", "Curiosities", and any non-date tabs unless the user asks. Read each tab's CSV.
-- **Daily logs:** from `_docs.json`, identify current + previous month docs by title. Read both. These are **journals, not task lists** — parse for state, identity, attention (see Step 3), not completion. Focus on entries within the 6-week window.
-- **Prior reflections:** list `weeks/`, sort ISO-week subdirs desc, read **last 4 weeks of `reflection.md`**. These give: prior intents + major items, prior coach-flagged patterns, prior at-risk pillars, prior coach questions. Source of truth for "did the user follow through?"
+Use the local date plan or the connector manifest. For an explicit run date pass `--as-of YYYY-MM-DD`. Use `plan_week` for the output folder and `review_week` for the preceding Monday through Sunday. Keep the full ISO year in both keys.
+- **Charter:** read the latest available charter in full. Record its year, title and Doc ID in the private reflection. Flag an older charter or a draft. Check existing pillar modes against the selected goals.
+- **Sheet:** use `review_start` for the review. Use the six exact Mondays in `sheet.cadence` and all twelve in `sheet.episodic`. Use the extra quarter tab only for events inside the 90-day check. Planned tabs supply future commitments only.
+- **Daily logs:** read the last 14 days for state. Use six weeks for patterns and twelve for episodic evidence. Check the full 90 days for the due metric. Treat journals as evidence of state, identity and attention.
+- **Gaps:** report missing weeks and journal dates, including blanks and conflicts. Leave unsupported outcomes unscored. Never substitute an earlier tab, infer a missed goal from missing data or count duplicate evidence twice.
+- **Prior reflections:** read `weeks/<ISO-week>/reflection.md` for the four weeks immediately before `plan_week`, including the prior year. Flag gaps. Use the review week's original commitments for carry-forward. On a rerun preserve decisions and update that week's entries once.
 - **Immunity map (1.4):** read `maps/immunity-map.md` if it exists. Tells you which items are already chronic, their standing hypothesis, and whether last week's test ran.
 - **Intervention ledger (1.4):** read `maps/intervention-ledger.md` if it exists. Tells you what kinds of push the user acts on vs deflects — this shapes how you phrase everything downstream.
 - **Strengths map (1.5):** read `maps/strengths.md` if it exists. §2 = what he's demonstrably good at; §4 = the unlock mechanism for anything stuck 3+ weeks; §7 = how to use it; §8 = retracted reads. Its §1 (generate alone / unstick through contact) governs how you read a low-output week: check solitude and sleep before inferring resistance.
-If the script fails (manifest missing, all fetches 0 bytes), stop and tell the user: docs may have been un-shared or the share-link permission downgraded. Don't proceed without source data.
+If discovery fails, the charter is unresolved, or all historical tabs or all journal entries are missing, report the gap and stop before writing. Keep Drive permissions unchanged.
 
-**Garmin running data:** Before writing the weekly reflection, read `.claude/skills/garmin-monthly-coach/SKILL.md` and follow its incremental data-refresh mode when the Garmin connector is available. The canonical database and athlete-specific profile live in private `garmin/`. If refresh is unavailable, use the stored snapshot, state its last sync date and mark the week incomplete if the data does not cover the full Monday-Sunday window. Never report "no runs" from stale or incomplete data. Add one compact `Running (Garmin)` section to the private weekly reflection; do not duplicate activity rows or create a second data store.
+**Garmin running data:** Before writing the weekly reflection, read `.claude/skills/garmin-monthly-coach/SKILL.md` and follow its incremental refresh and weekly report instructions. Use the Garmin connector when available, including `mcp__garmin__*` tools in Codex. The canonical database and athlete-specific profile live in private `garmin/`. If refresh is unavailable, use the stored snapshot, state its last sync date and mark the week incomplete if the data does not cover the full Monday-Sunday window. Never report "no runs" from stale or incomplete data. Add one compact `Running (Garmin)` section to the private weekly reflection; do not duplicate activity rows or create a second data store.
 ### Step 2 — Classify pillar modes (cache, infer once, ask once)
 Charter pillars run on different clocks. Treating every pillar as weekly-cadence produces false drift signals (e.g. flagging "Nature" as drifting right after a multi-week off-grid retreat). Before pattern analysis, classify each pillar:
 - **cadence** — needs weekly tempo (Builder/Craft, Music practice, Physical health, Create/Brand, Jobs/Career)
@@ -172,7 +164,7 @@ The competing commitment and big assumption are **hypotheses**, not verdicts —
 
 ```markdown
 # Reflection — Week <ISO> (covering <prior ISO>)
-_Generated <YYYY-MM-DD>. Source: charter + last 6 sheet tabs + last 14 daily logs (journal) + last 4 reflections + immunity-map + intervention-ledger._
+_Generated <YYYY-MM-DD>. Sources include <charter year, title, Doc ID>, <sheet IDs and dates>, <journal Doc IDs and dates>, <gaps>, four prior reflections and coaching maps._
 ## Carry-forward (prior coaching → execution)
 | Last week | Type | Outcome | Evidence |
 |---|---|---|---|
@@ -251,7 +243,7 @@ _Generated <YYYY-MM-DD>. Lookback: 6w (cadence) / 12w (episodic). Daily logs rea
 | Field | Source | Compute |
 |---|---|---|
 | `next_week_items` | reflection "Next week" | count of major-item bullets |
-| `rolled_over_items` | last 6 sheet tabs | items where same/similar text in ≥2 consecutive weeks AND latest status ≠ done |
+| `rolled_over_items` | six expected weeks | items where same/similar text in ≥2 consecutive weeks AND latest status ≠ done |
 | `pillars_served` | pillar-modes + sheet + logs | per-pillar mode rule from Step 3; sum served / total |
 | `pillars_at_risk` | Step 3 coverage logic | named at-risk pillars after compensating scan |
 | `pillars_episodic_due` | episodic pillars + logs + calendar mentions | no block in 90d AND none in next 28d |
