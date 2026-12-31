@@ -11,8 +11,9 @@ It uses skills and hooks together as a system — not one feature at a time. Eve
   └── reads latest private Garmin data for a dated running summary in the weekly reflection
   └── compares six weeks of patterns and twelve weeks of episodic evidence
   └── reviews prior interventions, preserving uncertainty and corrections
-  └── suggests priorities within current capacity for the user to revise
-  └── writes weeks/<ISO-week>/reflection.md and reconciles the same record after discussion
+  └── invites an optional first reflection, then discusses the evidence before planning
+  └── the user names priorities first, the coach challenges and refines them
+  └── saves weeks/<ISO-week>/reflection.md once decisions are clear and reconciles corrections in place
   └── reads maps/strengths.md for capabilities and counterexamples
   └── updates immunity-map + intervention-ledger (§1 rewritten, §2 rolled) + weekly-coach-log
   └── hook captures counts + state + intervention-hit-rate + interference to PostHog

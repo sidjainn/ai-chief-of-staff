@@ -22,16 +22,29 @@ class WeeklyCoachContract(unittest.TestCase):
     def test_record_sections(self):
         self.assertIn("# Reflection — Week <ISO> (covering <prior ISO>)", REFLECTION)
         self.assertEqual(re.findall(r"^## (.+)$", REFLECTION, re.M), [
-            "Carry-forward (prior coaching → execution)",
+            "Status on big items from the previous week",
             "State this week",
             "Wins (last week)",
             "Running (Garmin)",
-            "Stuck-on (interference + next action)",
+            "Items you have been stuck on",
             "Patterns (6w cadence / 12w episodic)",
             "Charter coverage scorecard",
             "Next week — major items (load = state)",
             "What I'd push the user on this week",
         ])
+
+    def test_legacy_links(self):
+        for old, anchor, heading in [
+            ("Carry-forward (prior coaching → execution)",
+             "carry-forward-prior-coaching--execution",
+             "Status on big items from the previous week"),
+            ("Stuck-on (interference + next action)",
+             "stuck-on-interference--next-action",
+             "Items you have been stuck on"),
+        ]:
+            self.assertIn(old, SKILL)
+            self.assertIn(f'<a name="{anchor}"></a>\n\n## {heading}\n', REFLECTION)
+        self.assertIn('<a name="what-id-push-the-user-on-this-week"></a>', SKILL)
 
     def test_shared_sources(self):
         for ref in (".claude/scripts/coach-sources.md",
@@ -42,7 +55,7 @@ class WeeklyCoachContract(unittest.TestCase):
                     "sheet.cadence", "sheet.episodic", "review_start"):
             self.assertIn(key, SKILL)
 
-    def test_template_round_trip(self):
+    def _parse_template(self, **overrides):
         # Exercise only the file parser, never the hook entry point or transport.
         fields = re.findall(r"^- (\w+): ", SUMMARY, re.M)
         self.assertCountEqual(fields, hook.CORE_KEYS)
@@ -60,13 +73,17 @@ class WeeklyCoachContract(unittest.TestCase):
             "top_question": '"What changed?"',
             "intent": "Try one change.",
         }
+        values.update(overrides)
         block = SUMMARY.replace("<ISO>", "2030-W01")
         for key, value in values.items():
             block = re.sub(rf"^- {key}: .+$", f"- {key}: {value}", block, flags=re.M)
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "synthetic.md"
             path.write_text(block, encoding="utf-8")
-            result = hook._parse_coach_log(path)
+            return hook._parse_coach_log(path)
+
+    def test_template_round_trip(self):
+        result = self._parse_template()
         self.assertEqual(result["iso_week"], "2030-W01")
         self.assertEqual(result["next_week_items"], 2)
         self.assertEqual(result["rolled_over_items"], 3)
@@ -80,3 +97,16 @@ class WeeklyCoachContract(unittest.TestCase):
         self.assertEqual(result["top_question"], "What changed?")
         self.assertEqual(result["intent"], "Try one change.")
         self.assertEqual(result["narrative"], [])
+
+    def test_no_commitments_or_substantive_question(self):
+        result = self._parse_template(
+            next_week_items="0", intervention_hit_rate="0/0", intent='""',
+            top_question='""', interference_top='""', pillars_at_risk="[]",
+            pillars_episodic_due="[]",
+        )
+        self.assertEqual(result["next_week_items"], 0)
+        self.assertEqual((result["intervention_acted"], result["intervention_total"]), (0, 0))
+        for field in ("top_question", "intent", "interference_top"):
+            self.assertEqual(result[field], "")
+        for field in ("pillars_at_risk", "pillars_episodic_due", "narrative"):
+            self.assertEqual(result[field], [])

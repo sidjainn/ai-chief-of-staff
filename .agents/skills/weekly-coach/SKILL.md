@@ -1,7 +1,7 @@
 ---
 name: weekly-coach
-description: Weekly reflection and planning. Use for /weekly-coach, “weekly review”, “plan my week”, “Monday planning”, “let’s reflect on the week”, or thinking through the past week and planning ahead. Read Reflections via the host's Google connector and private coach memory. Write a single weekly reflection with a dated Garmin summary, grounded questions and suggested priorities.
-version: 1.6
+description: Weekly reflection and planning. Use for /weekly-coach, “weekly review”, “plan my week”, “Monday planning”, “let’s reflect on the week”, or thinking through the past week and planning ahead. Read Reflections via the host's Google connector and private coach memory. Invite an optional first reflection, discuss the evidence, then refine Sid's priorities with him. Save one reflection with a dated Garmin summary.
+version: 1.7
 author: the user
 source_guide: .claude/scripts/coach-sources.md
 sources:
@@ -24,6 +24,13 @@ notes:
 # Weekly Coach
 
 Help Sid understand the week and decide what deserves his attention. Recover meaningful moments he may have missed. Be direct about contradictions and tentative about motives. He owns the decisions and the detailed plan in his sheet.
+
+## Conversation
+
+1. **Invite Sid's reflection.** Invite Sid to reflect first or skip to your read. Wait for his choice before sharing any interpretation. If he already shared a reflection or asked to skip, proceed directly. Hold any priorities he volunteers for the planning discussion.
+2. **Reflect together.** Use the evidence below to form your own view. Share a concise read of the week, including wins, state, relevant gaps and what prior coaching helped or missed. Distinguish Sid's observations from yours. Discuss what stands out, including disagreements, new mode tags and tentative hypotheses. Pause for his response before planning, even if he skipped the opening. Let him correct the read or move on.
+3. **Let Sid set priorities.** Ask what he wants next week and wait for his choices before offering yours. If he already named priorities, start with those. Check fit with his goals, trade-offs, spare capacity and what to drop. Offer alternatives where helpful. Cap coach suggestions at two major items when depleted, three when steady and four when charged. When depleted, protect recovery and avoid adding a long-stalled hard item. Flag overload without silently trimming his list. Carry work forward only by agreement.
+4. **Save the agreed record.** Keep drafts in this conversation only. Wait for decisions before writing the reflection, maps, mode cache or log. On a pause, resume at the open question. Choosing no commitments counts as a decision. Save the final record below, then share the path and agreed priorities. Reconcile later corrections in place across the record, memory and log even if counts stay unchanged.
 
 ## Evidence and continuity
 
@@ -54,7 +61,7 @@ Compare the tracker with journal observations, prior decisions and available evi
 
 ### Charter coverage
 
-Check `.claude/skills/weekly-coach/charter-pillar-modes.md` against the selected charter. Reuse matching rules. Infer and cache missing or changed modes from the goals and history, then ask Sid to confirm or edit those tags.
+Check `.claude/skills/weekly-coach/charter-pillar-modes.md` against the selected charter. Reuse matching rules. Infer missing or changed modes from the goals and history. Ask Sid to confirm or edit them and cache the agreed tags at finalization.
 
 Use each pillar's own floor and drift window. For cadence, check a missed floor against compensating activity over twelve weeks. For episodic goals check the last quarter and the next four weeks. For hybrid goals require both a missed floor and no recent burst before flagging. Scan journals for untracked blocks or revivals. Cite the evidence for `served`, `served-episodic` or `served-revived`. Raise remaining `at-risk` findings as questions. Mark uncertain coverage explicitly.
 
@@ -64,24 +71,21 @@ Compare last week's original intent, major items, challenges and questions with 
 
 For a consequential pattern that persists, ask what still matters and what got in the way. Consider ordinary constraints alongside possible competing commitments. Where warranted, offer a falsifiable hypothesis, a plausible alternative and a feasible, safe test with a prediction and review point. Invite correction. Repetition alone cannot establish avoidance. A useful action can leave the underlying hypothesis untested.
 
-Use past responses to inform a challenge. A rejected suggestion may clarify a decision. A completed task may have happened anyway. Question a meaningful discrepancy or neglected aspiration even when past suggestions were declined. Offer a concrete alternative when it would help. Respect explicit holds and agreed conditions for revisiting them.
-
-## Reflection and conversation
-
-Write the reflection with a provisional plan, then present a concise summary and questions for discussion. Suggest only priorities justified by the week, tied to Sid's goals and current capacity. Cap coach proposals at two when depleted, three when steady and four when charged. Leave spare capacity. When depleted, protect recovery and avoid adding a long-stalled hard item. Only carry work forward with Sid's agreement.
-
-In chat, give the file path, key wins and concerns, state, intervention read and the patterns or questions worth discussing. Include relevant gaps, new mode tags and tentative hypotheses for correction. Ask what to change, cut or challenge before locking the plan. Keep the full report in the file.
-
-After Sid responds, reconcile his decisions and corrections across the same reflection, active maps and log, even when counts stay unchanged. Show only the revised priorities in chat.
+**What I'd push** belongs in the reflection dialogue. Raise a consequential issue independently, even if Sid hasn't mentioned it. Ground it in a specific observation. Explore a tension, an overlooked possibility or what would change your view. Prior responses inform the conversation. A declined suggestion can clarify a decision, and an accepted suggestion might have happened anyway. Never select a challenge just because that tactic landed before. Respect holds and agreed conditions for revisiting them. If there is no meaningful challenge, skip it.
 
 ## Durable record
 
-Keep one private `weeks/<ISO-week>/reflection.md` keyed by `plan_week`. Preserve previous decisions on reruns. Aim for a readable reflection within 110 lines. Use these headings and concise evidence. Where a section has no supported finding, say so briefly.
+Keep one private `weeks/<ISO-week>/reflection.md` keyed by `plan_week`. Preserve decisions on reruns. Aim for 110 readable lines or fewer. Include dated evidence, Sid's own account, material disagreements and corrections. Leave the transcript in chat. Keep the section order below. Omit the final What I'd push section when unwarranted, leaving only `<a name="what-id-push-the-user-on-this-week"></a>` for old links.
+
+Recognize legacy headings `Carry-forward (prior coaching → execution)` and `Stuck-on (interference + next action)` in older files. Leave past weeks intact. Keep their link anchors in new records.
 
 ```markdown
 # Reflection — Week <ISO> (covering <prior ISO>)
 _Generated <YYYY-MM-DD>. Sources include <charter year, title, Doc ID>, <sheet IDs and dates>, <journal Doc IDs and dates>, <gaps>, four prior reflections and coaching maps._
-## Carry-forward (prior coaching → execution)
+
+<a name="carry-forward-prior-coaching--execution"></a>
+
+## Status on big items from the previous week
 | Last week | Type | Outcome | Evidence |
 |---|---|---|---|
 | <original intent, major item or question> | <type> | <status or unknown> | <dated reference> |
@@ -95,10 +99,13 @@ _Generated <YYYY-MM-DD>. Sources include <charter year, title, Doc ID>, <sheet I
 - Training process: <run count, distance/time, easy-long runs, verified structured sessions and recoveries>
 - Garmin outcomes: <dated VO2 max / threshold / load context, only when available and relevant>
 - Read: <one evidence-based sentence; distinguish recorded data from interpretation>
-## Stuck-on (interference + next action)
+
+<a name="stuck-on-interference--next-action"></a>
+
+## Items you have been stuck on
 | Item | Wks rolled | Interference | Min viable next action |
 |---|---|---|---|
-| <item or dependency> | <count> | <supported explanation or unknown> | <possible step, wait or hold> |
+| <item, dependency or wait> | <count> | <supported explanation or unknown> | <possible step, wait or hold> |
 ## Patterns (6w cadence / 12w episodic)
 <salient developments, counterevidence and open questions>
 ## Charter coverage scorecard
@@ -106,10 +113,10 @@ _Generated <YYYY-MM-DD>. Sources include <charter year, title, Doc ID>, <sheet I
 |---|---|---|---|---|
 | <pillar> | <mode> | <dates> | <status> | <evidence or gap> |
 ## Next week — major items (load = state)
-**Intent:** <one sentence>
-- **<priority>** → <goal and rationale, mark proposal or decision>
+**Intent:** <agreed intent, or "" if none>
+- **<Sid's chosen priority>** → <goal and rationale>
 ## What I'd push the user on this week
-<the strongest grounded challenge, if warranted>
+<grounded challenge and where the discussion landed, including disagreement>
 ```
 
 ### Maintain memory
@@ -141,8 +148,8 @@ _Generated <YYYY-MM-DD>. Lookback: 6w (cadence) / 12w (episodic). Daily logs rea
 - intent: <one line — what will be different vs last week>
 ```
 
-Count major bullets and distinct journal days read. Count an unclosed item once if present in consecutive weeks among the six expected weeks, using its latest status. Count served pillars over total and list those at risk. Episodic due means no block in 90 days and none scheduled in the next 28. Include last-block dates. Use `[]` for empty lists.
+Count only Sid's agreed major bullets, zero if none. Count distinct journal days read. Count an unclosed item once if present in consecutive weeks among the six expected weeks, using its latest status. Count served pillars over total and list those at risk. Episodic due means no block in 90 days and none scheduled in the next 28. Include last-block dates. Use `[]` for empty lists.
 
-Use the exact intent from the reflection. Use acted / scored for the previous week's distinct coach interventions reviewed this week, `0/0` if none were scorable. This measures uptake of proposals, never the quality of Sid's week. Report the most frequent supported interference class and count active immunity blocks. For unsupported text fields use `""`. Record the strongest actual question verbatim. Keep other questions in chat. Preserve any existing narrative rows on correction without adding private material.
+Use the exact intent from the reflection. Use acted / scored for the previous week's distinct coach interventions reviewed this week, `0/0` if none were scorable. This measures uptake of proposals, never the quality of Sid's week. Report the most frequent supported interference class and count active immunity blocks. For unsupported text fields use `""`. Record the strongest substantive coach question verbatim, or `""` if none. Exclude routine prompts about the process. Keep other questions in chat. Preserve any existing narrative rows on correction without adding private material.
 
 Before finishing, verify coverage and gaps, citations, Garmin freshness, decisions and retractions, and agreement between the reflection, memory and all eleven log fields.

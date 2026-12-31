@@ -13,7 +13,7 @@ Every workflow is a skill — so the same setup ports cleanly to Codex or any ot
 
 | Use case                       | Trigger                                                                                                  | What it does                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Growth Buddy**               | `/weekly-coach`                                                                                          | Monday reflection + planning coach. Reads the latest charter, weekly plans and monthly journals across years from Reflections. Reviews goals and prior decisions, suggests priorities and updates one private `weeks/<ISO-week>/reflection.md` plus coach memory in `maps/`. The Stop hook captures `weekly_coach_run`. |
+| **Growth Buddy**               | `/weekly-coach`                                                                                          | Monday reflection + planning coach. Reads the latest charter, weekly plans and monthly journals across years from Reflections. Discusses the week, helps you refine your priorities and updates one private `weeks/<ISO-week>/reflection.md` plus coach memory in `maps/`. The Stop hook captures `weekly_coach_run`. |
 | **Day Closer**                 | `/what-did-i-get-done-today` · scheduled 10pm                                                             | Nightly "what did i get done today?" note for accountability + closure. Reads the day's delta from Instinct (WhatsApp to-do agent) + own WhatsApp messages, Gmail, Calendar, Granola, and Claude Code / Codex sessions + git commits. Writes a short note in sid's voice — done / let go / tomorrow. Pushed straight to the private repo under `what-i-got-done/`. Hook posts `what_i_got_done` to PostHog w/ the full note body + section counts. |
 | **Job Researcher**             | `/job-research <jd-or-link>` · `/update-job <slug>` · pasted JD / "interviewing at X" / "had a call w/ " | Deep research per company w/ parallel subagents (company / role / comp / interviewers / Granola). Verification pass cross-checks numbers. Synthesizes candidate-personalized doc under `jobs/<slug>/`. Re-runs append dated updates — running doc as memory. Light update path pulls fresh Granola (w/ deeplink) + folds in notes, no re-research.                                          |
 | **Email Triage (WIP)**         | `/email-triage`                                                                                          | Daily triage across Gmail + Calendar. P0/P1/P2 brief tuned to your priorities, team, voice. Draft replies activate the `email-reply` skill — voice-matched, banned-phrase-aware, correct CCs. Hook auto-logs every run for monthly pattern review. Context refinement pending, gcal mcp connection pending.                                                                                |
@@ -105,7 +105,7 @@ ai-chief-of-staff/
 /weekly-coach
 ```
 
-The coach reviews the past week against your original commitments, looks for patterns over time and helps you plan the next week. You decide what to carry forward.
+Share your own reflection first or skip straight to the coach's read. Discuss the past week and correct anything it missed. Then you name next week's priorities. The coach helps you weigh trade-offs and decide what to carry forward.
 
 Weekly coaching and daily notes use the running AI's signed-in Google connector. They share [one source guide](.claude/scripts/coach-sources.md). The latest annual charter may be in the previous year's folder. The coach checks six and twelve weeks by date. It reports missing weeks and journal days.
 
@@ -119,12 +119,12 @@ Use `--daily START END` for an inclusive range of journal dates. Hosts can read 
 
 **Private outputs** (gitignored)
 
-- `weeks/<ISO-week>/reflection.md` — one dated review with carry-forward, state, wins, running, unresolved items, patterns, charter coverage and priorities. Coach suggestions stay provisional until you decide.
+- `weeks/<ISO-week>/reflection.md` — one dated review with carry-forward, state, wins, running, unresolved items, patterns, charter coverage and priorities. The coach saves the record after you decide.
 - `maps/immunity-map.md` — competing explanations, optional tests and dated corrections. Repetition alone doesn't establish avoidance.
 - `maps/intervention-ledger.md` — outcomes of distinct coaching suggestions, with unknowns left unscored. Preserve corrections and archive older rows.
 - `Running (Garmin)` — when private Garmin data is available, the reflection includes run volume, easy-long and structured-session adherence, data freshness, and relevant dated trend context. The source database and athlete-specific profile stay in the private companion repository.
 
-The coach identifies strengths and discrepancies, offers grounded questions and scales suggested priorities to your capacity. You can correct its interpretation and revise the plan.
+The coach can challenge your interpretation when the evidence warrants it. You can disagree, revise the plan, or decide to make no new commitments. Corrections stay with the same week's record.
 
 **Hook:** Stop-hook fires after the run, posts `weekly_coach_run` event to PostHog w/ item counts + state (depleted/steady/charged) + intervention-hit-rate + top interference type. The hit rate measures uptake of the coach's suggestions.
 
