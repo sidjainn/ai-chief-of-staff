@@ -5,19 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 .claude/hooks/post_triage_log.py"
-          },
-          {
-            "type": "command",
-            "command": "python3 .claude/hooks/posthog_capture.py"
-          },
-          {
-            "type": "command",
             "command": "python3 .claude/hooks/posthog_job_research_capture.py"
-          },
-          {
-            "type": "command",
-            "command": "python3 .claude/hooks/posthog_shopping_capture.py"
           }
         ]
       }
@@ -25,14 +13,6 @@
     "Stop": [
       {
         "hooks": [
-          {
-            "type": "command",
-            "command": "python3 .claude/hooks/post_triage_log.py"
-          },
-          {
-            "type": "command",
-            "command": "python3 .claude/hooks/posthog_capture.py"
-          },
           {
             "type": "command",
             "command": "python3 .claude/hooks/posthog_job_research_capture.py"
@@ -44,10 +24,6 @@
           {
             "type": "command",
             "command": "python3 .claude/hooks/posthog_what_i_got_done_capture.py"
-          },
-          {
-            "type": "command",
-            "command": "python3 .claude/hooks/posthog_shopping_capture.py"
           }
         ]
       }

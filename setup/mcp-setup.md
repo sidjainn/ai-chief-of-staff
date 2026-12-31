@@ -11,7 +11,7 @@ Setup takes about 2 minutes.
 claude mcp add --transport http gmail https://gmail.mcp.claude.com/mcp
 ```
 
-A browser window will open — sign in with the Google account you want to triage.
+A browser window will open — sign in with the Google account used for daily notes.
 Approve the requested permissions and you're done.
 
 ---
@@ -37,7 +37,7 @@ claude
 
 Run `/mcp` — you should see `gmail` and `gcal` listed as active.
 
-Then run `/email-triage` to pull live data.
+The daily note uses read access to sent mail and calendar events. See the [daily note skill](../.agents/skills/what-did-i-get-done-today/SKILL.md) for the source requirements.
 
 ---
 
