@@ -1,7 +1,7 @@
 ---
 name: weekly-coach
-description: Weekly reflection and planning. Use for /weekly-coach, “weekly review”, “plan my week”, “Monday planning”, “let’s reflect on the week”, or thinking through the past week and planning ahead. Read Reflections via the host's Google connector and private coach memory. Invite an optional first reflection, discuss the evidence, then refine Sid's priorities with him. Save one reflection with a dated Garmin summary.
-version: 1.7
+description: Weekly reflection and planning. Use for /weekly-coach, “weekly review”, “plan my week”, “Monday planning”, “let’s reflect on the week”, or thinking through the past week and planning ahead. Read Reflections via the host's Google connector and private coach memory. Invite an optional first reflection, discuss the evidence, then refine Sid's priorities with him. Save one agreed reflection.
+version: 1.8
 author: the user
 source_guide: .claude/scripts/coach-sources.md
 sources:
@@ -15,7 +15,6 @@ persistent_files:
   - maps/intervention-archive.md     # frozen history
   - maps/strengths.md                # capabilities, conditions and retired interpretations
   - .claude/skills/weekly-coach/charter-pillar-modes.md
-  - garmin/                          # existing private database and profile
 notes:
   - Weekly tabs use DD-MM-YYYY. Read dated tabs in monthly journal Docs.
   - The tracker records tasks. Journals give context about attention, identity and state.
@@ -49,8 +48,6 @@ If discovery fails, the charter is unresolved, or all historical tabs or all jou
 
 Keep private evidence and working files private. Follow the guide's cleanup rules on success and failure. Flag a partial Sunday. Judge past choices against the commitments made at the time, even if the latest charter changed.
 
-**Garmin running data:** Before writing the weekly reflection, read `.claude/skills/garmin-monthly-coach/SKILL.md` and follow its incremental refresh and weekly report instructions. Use the Garmin connector when available, including `mcp__garmin__*` tools in Codex. The canonical database and athlete-specific profile live in private `garmin/`. If refresh is unavailable, use the stored snapshot, state its last sync date and mark the week incomplete if the data does not cover the full Monday-Sunday window. Never report "no runs" from stale or incomplete data. Add one compact `Running (Garmin)` section to the private weekly reflection; do not duplicate activity rows or create a second data store.
-
 ## Read the week
 
 Compare the tracker with journal observations, prior decisions and available evidence of outcomes. Distinguish what Sid first noticed, what the coach suggested and what emerged together. Repeated summaries of the same episode count once. Cite dates or rows. Quote accurately. Don't infer completion, neglect or a motive from silence. Check the premises of questions as carefully as claims.
@@ -77,7 +74,7 @@ For a consequential pattern that persists, ask what still matters and what got i
 
 Keep one private `weeks/<ISO-week>/reflection.md` keyed by `plan_week`. Preserve decisions on reruns. Aim for 110 readable lines or fewer. Include dated evidence, Sid's own account, material disagreements and corrections. Leave the transcript in chat. Keep the section order below. Omit the final What I'd push section when unwarranted, leaving only `<a name="what-id-push-the-user-on-this-week"></a>` for old links.
 
-Recognize legacy headings `Carry-forward (prior coaching → execution)` and `Stuck-on (interference + next action)` in older files. Leave past weeks intact. Keep their link anchors in new records.
+Recognize legacy headings `Carry-forward (prior coaching → execution)` and `Stuck-on (interference + next action)` in older files. Leave past weeks intact. Preserve legacy sections on reruns without refreshing them. Keep their link anchors in new records.
 
 ```markdown
 # Reflection — Week <ISO> (covering <prior ISO>)
@@ -94,11 +91,6 @@ _Generated <YYYY-MM-DD>. Sources include <charter year, title, Doc ID>, <sheet I
 <state, dated evidence, capacity>
 ## Wins (last week)
 <what mattered and strengths exercised>
-## Running (Garmin)
-- Data freshness: <last successful sync date; complete / partial / unavailable for this week>
-- Training process: <run count, distance/time, easy-long runs, verified structured sessions and recoveries>
-- Garmin outcomes: <dated VO2 max / threshold / load context, only when available and relevant>
-- Read: <one evidence-based sentence; distinguish recorded data from interpretation>
 
 <a name="stuck-on-interference--next-action"></a>
 
@@ -152,4 +144,4 @@ Count only Sid's agreed major bullets, zero if none. Count distinct journal days
 
 Use the exact intent from the reflection. Use acted / scored for the previous week's distinct coach interventions reviewed this week, `0/0` if none were scorable. This measures uptake of proposals, never the quality of Sid's week. Report the most frequent supported interference class and count active immunity blocks. For unsupported text fields use `""`. Record the strongest substantive coach question verbatim, or `""` if none. Exclude routine prompts about the process. Keep other questions in chat. Preserve any existing narrative rows on correction without adding private material.
 
-Before finishing, verify coverage and gaps, citations, Garmin freshness, decisions and retractions, and agreement between the reflection, memory and all eleven log fields.
+Before finishing, verify coverage and gaps, citations, decisions and retractions, and agreement between the reflection, memory and all eleven log fields.

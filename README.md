@@ -14,6 +14,7 @@ Every workflow is a skill — so the same setup ports cleanly to Codex or any ot
 | Use case                       | Trigger                                                                                                  | What it does                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Growth Buddy**               | `/weekly-coach`                                                                                          | Monday reflection + planning coach. Reads the latest charter, weekly plans and monthly journals across years from Reflections. Discusses the week, helps you refine your priorities and updates one private `weeks/<ISO-week>/reflection.md` plus coach memory in `maps/`. The Stop hook captures `weekly_coach_run`. |
+| **Garmin Monthly Coach** | `/garmin-monthly-coach` | Reviews training using the Garmin connector and the private database. |
 | **Day Closer**                 | `/what-did-i-get-done-today` · scheduled 10pm                                                             | Nightly "what did i get done today?" note for accountability + closure. Reads the day's delta from Instinct (WhatsApp to-do agent) + own WhatsApp messages, Gmail, Calendar, Granola, and Claude Code / Codex sessions + git commits. Writes a short note in sid's voice — done / let go / tomorrow. Pushed straight to the private repo under `what-i-got-done/`. Hook posts `what_i_got_done` to PostHog w/ the full note body + section counts. |
 | **Job Researcher**             | `/job-research <jd-or-link>` · `/update-job <slug>` · pasted JD / "interviewing at X" / "had a call w/ " | Deep research per company w/ parallel subagents (company / role / comp / interviewers / Granola). Verification pass cross-checks numbers. Synthesizes candidate-personalized doc under `jobs/<slug>/`. Re-runs append dated updates — running doc as memory. Light update path pulls fresh Granola (w/ deeplink) + folds in notes, no re-research.                                          |
 | **Email Triage (WIP)**         | `/email-triage`                                                                                          | Daily triage across Gmail + Calendar. P0/P1/P2 brief tuned to your priorities, team, voice. Draft replies activate the `email-reply` skill — voice-matched, banned-phrase-aware, correct CCs. Hook auto-logs every run for monthly pattern review. Context refinement pending, gcal mcp connection pending.                                                                                |
@@ -119,16 +120,19 @@ Use `--daily START END` for an inclusive range of journal dates. Hosts can read 
 
 **Private outputs** (gitignored)
 
-- `weeks/<ISO-week>/reflection.md` — one dated review with carry-forward, state, wins, running, unresolved items, patterns, charter coverage and priorities. The coach saves the record after you decide.
+- `weeks/<ISO-week>/reflection.md` — one dated review with carry-forward, state, wins, unresolved items, patterns, charter coverage and priorities. The coach saves the record after you decide.
 - `maps/immunity-map.md` — competing explanations, optional tests and dated corrections. Repetition alone doesn't establish avoidance.
 - `maps/intervention-ledger.md` — outcomes of distinct coaching suggestions, with unknowns left unscored. Preserve corrections and archive older rows.
-- `Running (Garmin)` — when private Garmin data is available, the reflection includes run volume, easy-long and structured-session adherence, data freshness, and relevant dated trend context. The source database and athlete-specific profile stay in the private companion repository.
 
 The coach can challenge your interpretation when the evidence warrants it. You can disagree, revise the plan, or decide to make no new commitments. Corrections stay with the same week's record.
 
 **Hook:** Stop-hook fires after the run, posts `weekly_coach_run` event to PostHog w/ item counts + state (depleted/steady/charged) + intervention-hit-rate + top interference type. The hit rate measures uptake of the coach's suggestions.
 
-**Garmin integration:** The reusable protocol lives in `.claude/skills/garmin-monthly-coach/`. One canonical database, athlete-specific profile, and timestamped reviews live in the private companion repo under `garmin/`. `/weekly-coach` adds a dated running summary to its private reflection; the monthly Garmin routine runs the full trend review.
+---
+
+## Garmin Monthly Coach
+
+Run `/garmin-monthly-coach` in Claude Code or `$garmin-monthly-coach` in Codex from this project. Use a host with the Garmin connector and access to the private `garmin/` directory. The review compares consecutive 28-day periods and the longer baseline. It saves one dated report under `garmin/reports/`, updates the review log, latest link and changelog, and skips an already completed date. Ask for a sync only to refresh data without making a report.
 
 ---
 
@@ -286,6 +290,7 @@ Highest-leverage 20 minutes you'll spend.
 
 ```
 /weekly-coach                            # growth-buddy (Monday morning)
+/garmin-monthly-coach                    # monthly training review
 /job-research <jd-or-link>               # job-researcher
 /update-job <slug>                       # post-meeting light update
 /email-triage                            # email-triage

@@ -25,7 +25,6 @@ class WeeklyCoachContract(unittest.TestCase):
             "Status on big items from the previous week",
             "State this week",
             "Wins (last week)",
-            "Running (Garmin)",
             "Items you have been stuck on",
             "Patterns (6w cadence / 12w episodic)",
             "Charter coverage scorecard",
@@ -47,10 +46,9 @@ class WeeklyCoachContract(unittest.TestCase):
         self.assertIn('<a name="what-id-push-the-user-on-this-week"></a>', SKILL)
 
     def test_shared_sources(self):
-        for ref in (".claude/scripts/coach-sources.md",
-                    ".claude/skills/garmin-monthly-coach/SKILL.md"):
-            self.assertIn(ref, SKILL)
-            self.assertTrue((ROOT / ref).is_file())
+        ref = ".claude/scripts/coach-sources.md"
+        self.assertIn(ref, SKILL)
+        self.assertTrue((ROOT / ref).is_file())
         for key in ("WEEKLY_COACH_REFLECTIONS_ROOT_ID", "review_week", "plan_week",
                     "sheet.cadence", "sheet.episodic", "review_start"):
             self.assertIn(key, SKILL)

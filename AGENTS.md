@@ -8,7 +8,6 @@ It uses skills and hooks together as a system — not one feature at a time. Eve
 ```
 /weekly-coach                    # Weekly reflection + next-week planning
   └── reads the latest charter, weekly plans and journals across Reflections year folders through the host’s Google connector
-  └── reads latest private Garmin data for a dated running summary in the weekly reflection
   └── compares six weeks of patterns and twelve weeks of episodic evidence
   └── reviews prior interventions, preserving uncertainty and corrections
   └── invites an optional first reflection, then discusses the evidence before planning
@@ -17,6 +16,10 @@ It uses skills and hooks together as a system — not one feature at a time. Eve
   └── reads maps/strengths.md for capabilities and counterexamples
   └── updates immunity-map + intervention-ledger (§1 rewritten, §2 rolled) + weekly-coach-log
   └── hook captures counts + state + intervention-hit-rate + interference to PostHog
+
+/garmin-monthly-coach            # Standalone monthly training review or sync only
+  └── reads the Garmin connector and private garmin/ database and profile
+  └── saves dated reviews only in the private Garmin directory
 
 /what-did-i-get-done-today       # Nightly 10pm note — accountability + closure for the day
   └── reads Instinct + own WhatsApp msgs, Drive journals, Gmail, Calendar, Granola, Claude Code + Codex sessions
@@ -69,7 +72,7 @@ It uses skills and hooks together as a system — not one feature at a time. Eve
 | `.claude/skills/email-triage/context/communication-style.md` | How I write — voice and rules (gitignored) |
 | `.claude/skills/email-triage/example.context/` | Public template — sample dummy context committed for repo readers; never read at runtime |
 | `.claude/skills/weekly-coach/SKILL.md` | Weekly reflection + planning skill — slash `/weekly-coach` |
-| `.claude/skills/garmin-monthly-coach/SKILL.md` | Garmin incremental refresh, monthly review, and weekly-report method |
+| `.claude/skills/garmin-monthly-coach/SKILL.md` | Standalone Garmin sync and monthly review |
 | `garmin/` | Private Garmin database and coaching profile, symlinked from `ai-chief-of-staff-private`; ignored by Git in this public repo |
 | `.claude/skills/what-did-i-get-done-today/SKILL.md` | Nightly "what did i get done" note — slash `/what-did-i-get-done-today`; scheduled 10pm IST |
 | `.claude/skills/what-did-i-get-done-today/context/sources.md` | WhatsApp ids + voice guide id (gitignored, symlinked to private repo) |
