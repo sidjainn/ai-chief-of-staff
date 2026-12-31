@@ -18,7 +18,7 @@ Before a monthly review, read:
 - `garmin/data/garmin_data.json` for metric histories and `metadata.last_successful_sync`.
 - The last object in `garmin/analysis/coach_reviews.jsonl` and the latest report in `garmin/reports/`.
 
-Use the Garmin MCP connector for new personal data when available. Preserve source values, label derived calculations, and never invent missing fields. Do not store credentials or tokens.
+Use the Garmin MCP connector when available. In Codex use the available `mcp__garmin__*` tools. Preserve source values, label derived calculations, and never invent missing fields. Do not store credentials or tokens.
 
 ## Incremental data refresh
 

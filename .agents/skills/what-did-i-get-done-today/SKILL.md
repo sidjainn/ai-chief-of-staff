@@ -14,7 +14,7 @@ Repo: `~/ai-chief-of-staff`. Paths below are relative to it. Timezone is IST (As
 - `.claude/skills/what-did-i-get-done-today/context/sources.md` - WhatsApp ids and the voice guide id. Private (gitignored, symlinked to the private repo). Read it first. `example.context/sources.md` shows the shape.
 - `.claude/skills/what-did-i-get-done-today/scripts/harness_activity.py` - prints sid's Claude Code and Codex prompts and git commits for a window.
 - `what-i-got-done/YYYY/YYYY-MM-DD.md` - one note per day. Pushed to the private repo as soon as it is written.
-- `.claude/hooks/posthog_what_i_got_done_capture.py` - sends each new note to PostHog as a `what_i_got_done` event with the full body. It also runs as a Stop hook in Claude Code. A ledger stops double sends.
+- `.claude/hooks/posthog_what_i_got_done_capture.py` - sends each new note to PostHog as a `what_i_got_done` event with the full body. Codex uses `.codex/hooks/posthog_what_i_got_done_capture.py` when installed. Both Stop hooks use the same ledger.
 
 `what-i-got-done/` is a symlink to `~/ai-chief-of-staff-private/what-i-got-done`.
 
@@ -41,17 +41,13 @@ Run these in parallel.
 
 ### Daily log in My Drive
 
-The chief-of-staff repo's `.claude/scripts/fetch-coach-sources.sh` fetches the monthly Google Docs in sid's My Drive daily-log folder. From the repo root, run it with a fresh temporary output directory:
+Follow `.claude/scripts/coach-sources.md` in journal-only mode. Use the host's authenticated Drive and Docs tools first. Pass `--daily START END` with the first and last IST dates in YYYY-MM-DD format. Read only those journal entries, including across month or year boundaries. Skip the charter and trackers. Use the optional `--gws` fallback only if the connector is absent and already authorised CLI access exists. Never request a CLI login.
 
-```bash
-bash .claude/scripts/fetch-coach-sources.sh --out "$(mktemp -d /tmp/what-did-i-get-done-XXXXXX)"
-```
+Treat this as sid's journal and first-person context, not as a task list. Use it to catch late work, decisions, and reflections that other sources missed; reconcile it with WhatsApp and the other evidence. Keep private relationship details and unrelated journal material out of the work note. Do not paste the raw journal into chat, PostHog, or the repo note. If a journal read fails or a requested date is missing, record `Google Drive daily log` in `sources_missing` and continue; a later run should backfill it.
 
-Read the manifest path printed by the script, then read `daily.docs_json` from that manifest. Find the monthly document titled for the target month (for example, `Oct daily log 2026`), open its fetched text export, and use only the section headed with the target date. Monthly Google Docs contain a tab per day; the plain-text export concatenates the tabs, so stop at the next date heading. For a window spanning dates, read each relevant daily section.
+In Codex, use `mcp__codex_apps__gmail_search_emails` for Gmail, `mcp__codex_apps__google_calendar_search_events` for Calendar, and `mcp__granola__list_meetings` / `mcp__granola__get_meetings` for Granola. Discover these tools by name through the available tool metadata. Do not mark a source missing until its connector tool has been called and has failed.
 
-Treat this as sid's journal and first-person context, not as a task list. Use it to catch late work, decisions, and reflections that other sources missed; reconcile it with WhatsApp and the other evidence. Keep private relationship details and unrelated journal material out of the work note. Do not paste the raw journal into chat, PostHog, or the repo note. If the default shell sandbox blocks DNS or network access, retry this read-only fetch once in an approved network-enabled execution. If the fetch or matching daily section is still unavailable, record `Google Drive daily log` in `sources_missing` and continue; a later run should backfill it.
-
-Use the claude.ai connectors for Gmail, Calendar and Granola. Their tool names look like `mcp__<id>__search_threads`, `mcp__<id>__list_events` and `mcp__<id>__list_meetings`. Load them with ToolSearch by tool name. The `gmail`, `gcal` and `granola` entries in `.mcp.json` and the project config are broken. Ignore their startup errors ("ENOTFOUND", "needs auth"). Do not mark a source missing until its connector tool has been called and has failed.
+In Claude Code, use the claude.ai connectors for Gmail, Calendar and Granola. Their tool names look like `mcp__<id>__search_threads`, `mcp__<id>__list_events` and `mcp__<id>__list_meetings`. Load them with ToolSearch by tool name. The `gmail`, `gcal` and `granola` entries in `.mcp.json` and the project config are broken. Ignore their startup errors ("ENOTFOUND", "needs auth"). Do not mark a source missing until its connector tool has been called and has failed.
 
 A connector can return "The connector's server isn't responding" for a stretch of minutes. Granola did this on Sep 24 from 22:51 to 23:13, then worked again. So when a call fails, gather the other sources first, then retry it. Retry once more just before writing the note. If it still fails, record it in `sources_missing` and move on. The next run backfills it (step 1).
 
@@ -75,12 +71,12 @@ WhatsApp time filter quirk. `after` and `before` are compared against IST wall-c
 
 ### Gmail
 
-- Sent: `search_threads` with `in:sent after:<window_start epoch> before:<window_end epoch>`. Use epoch seconds. Date-only Gmail queries do not follow IST.
+- Sent: use `search_threads` in Claude or `mcp__codex_apps__gmail_search_emails` in Codex with `in:sent after:<window_start epoch> before:<window_end epoch>`. Use epoch seconds. Date-only Gmail queries do not follow IST.
 - Received: same window with `-category:promotions -category:social`. Keep a received mail only when it confirms something sid did, such as a booking, an application, a submission or a registration.
 
 ### Calendar
 
-`list_events` on the primary calendar for the window, `timeZone` `Asia/Kolkata`. An event counts as done only with evidence: a Granola note, a message about it, or sid's own word. Events still at `needsAction` do not count.
+In Claude use `list_events` on the primary calendar with `timeZone` set to `Asia/Kolkata`. In Codex use `mcp__codex_apps__google_calendar_search_events` with `calendar_id` set to `primary`, the window in `time_min` and `time_max`, and `timezone_str` set to `Asia/Kolkata`. An event counts as done only with evidence: a Granola note, a message about it, or sid's own word. Events still at `needsAction` do not count.
 
 ### Granola
 
@@ -150,6 +146,6 @@ The note is written as sid, in first person, for himself. Read the full voice gu
 ## 5. Push, send, show
 
 1. In `~/ai-chief-of-staff-private`: `git add what-i-got-done/YYYY/YYYY-MM-DD.md && git commit -m "day: YYYY-MM-DD" && git push -q origin main`. If the push fails, say so. The note is safe in the local commit, and the next auto-sync push carries it.
-2. Send it to PostHog: `python3 .claude/hooks/posthog_what_i_got_done_capture.py`. Codex and other harnesses without Claude Code hooks need this call. In Claude Code the Stop hook would send it too, and the ledger keeps it to one event.
+2. In Codex run `python3 .codex/hooks/posthog_what_i_got_done_capture.py` if installed. Otherwise run `python3 .claude/hooks/posthog_what_i_got_done_capture.py`. Run one command even with a Stop hook. The ledger prevents duplicate events.
 3. Post the full note in chat. Under it, list every line that is an inference with its source.
 4. If sid asks for changes, edit the note in place and run steps 1 and 2 again. The fix goes out as a new commit and a new event with a higher `revision`.

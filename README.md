@@ -13,7 +13,7 @@ Every workflow is a skill — so the same setup ports cleanly to Codex or any ot
 
 | Use case                       | Trigger                                                                                                  | What it does                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Growth Buddy**               | `/weekly-coach`                                                                                          | Monday reflection + planning coach. Pulls annual charter, weekly to-do sheet, daily-log monthly Docs via public Google export endpoints (no GCP, no MCP). Surfaces 6-week patterns — avoidance, drift, breakthroughs — and diagnoses *why* items stick (interference + immunity-to-change). Scores last week's coaching moves to learn what actually moves sid. Writes `weeks/<ISO>/reflection.md` (single doc, state-scaled 2-4 major items) + appends coach memory under `maps/` (immunity-map, intervention-ledger, summary log). Stop-hook posts `weekly_coach_run` to PostHog w/ counts + state + intervention-hit-rate. |
+| **Growth Buddy**               | `/weekly-coach`                                                                                          | Monday reflection + planning coach. Reads the latest charter, weekly plans and monthly journals across years from Reflections. Surfaces 6-week patterns — avoidance, drift, breakthroughs — and diagnoses *why* items stick (interference + immunity-to-change). Scores last week's coaching moves to learn what actually moves sid. Writes `weeks/<ISO>/reflection.md` (single doc, state-scaled 2-4 major items) + appends coach memory under `maps/` (immunity-map, intervention-ledger, summary log). Stop-hook posts `weekly_coach_run` to PostHog w/ counts + state + intervention-hit-rate. |
 | **Day Closer**                 | `/what-did-i-get-done-today` · scheduled 10pm                                                             | Nightly "what did i get done today?" note for accountability + closure. Reads the day's delta from Instinct (WhatsApp to-do agent) + own WhatsApp messages, Gmail, Calendar, Granola, and Claude Code / Codex sessions + git commits. Writes a short note in sid's voice — done / let go / tomorrow. Pushed straight to the private repo under `what-i-got-done/`. Hook posts `what_i_got_done` to PostHog w/ the full note body + section counts. |
 | **Job Researcher**             | `/job-research <jd-or-link>` · `/update-job <slug>` · pasted JD / "interviewing at X" / "had a call w/ " | Deep research per company w/ parallel subagents (company / role / comp / interviewers / Granola). Verification pass cross-checks numbers. Synthesizes candidate-personalized doc under `jobs/<slug>/`. Re-runs append dated updates — running doc as memory. Light update path pulls fresh Granola (w/ deeplink) + folds in notes, no re-research.                                          |
 | **Email Triage (WIP)**         | `/email-triage`                                                                                          | Daily triage across Gmail + Calendar. P0/P1/P2 brief tuned to your priorities, team, voice. Draft replies activate the `email-reply` skill — voice-matched, banned-phrase-aware, correct CCs. Hook auto-logs every run for monthly pattern review. Context refinement pending, gcal mcp connection pending.                                                                                |
@@ -23,6 +23,8 @@ Every workflow is a skill — so the same setup ports cleanly to Codex or any ot
 ---
 
 ## How a use case is built
+
+Edit shared skills in `.agents/skills/`. Each matching folder in `.claude/skills/` links to that copy for Claude Code. Keep private skills separate.
 
 Every use case follows the same pattern:
 
@@ -66,7 +68,7 @@ ai-chief-of-staff/
 │   │   ├── shopping-reccos/SKILL.md    # proactive discovery                    — /reccos
 │   │   └── shopping-context/*.md       # Shared shopping context (gitignored): profile, inventory, interests, budget-rules, data-sources
 │   ├── scripts/
-│   │   └── fetch-coach-sources.sh      # Pulls charter/sheet/daily-log via public export
+│   │   └── fetch-coach-sources.sh      # Plans and checks reads from Reflections
 │   └── hooks/
 │       ├── post-triage-log.sh          # Auto-log after Gmail MCP → email-runs/<DATE>.md
 │       ├── posthog-capture.sh          # Triage telemetry → PostHog
@@ -105,13 +107,15 @@ ai-chief-of-staff/
 
 Monday-morning ritual. Reflects on prior week, surfaces patterns across last 6 weeks (not just one), names what you're avoiding, names what's breaking through, sets intentions aligned to your annual charter.
 
-**Three live Google sources, pulled via public export endpoints — no GCP project, no Drive MCP:**
+Weekly coaching and daily notes use the running AI's signed-in Google connector. They share [one source guide](.claude/scripts/coach-sources.md). The latest annual charter may be in the previous year's folder. The coach checks six and twelve weeks by date. It reports missing weeks and journal days.
 
-- **Annual charter** (Google Doc) — year-level focus areas. The lens.
-- **Weekly to-do sheet** (Google Sheet) — one tab per week, last 6 read for patterns.
-- **Daily log folder** (Drive folder) — one Google Doc per month w/ a tab per day.
+The local helper uses Python 3.9+ for date calculations. This command prints the private root ID and dates without contacting Google.
 
-All three docs must be shared "anyone with the link". IDs live in `.env` (gitignored), referenced by env var name only — never committed.
+```bash
+bash .claude/scripts/fetch-coach-sources.sh --plan --as-of 2027-01-04
+```
+
+Use `--daily START END` for an inclusive range of journal dates. Hosts can read the planned sources directly or pass connector replies to `--connector`. Only use `--gws` when the connector is absent and the Google Workspace CLI already has read access. Connector runs need no CLI sign-in. Keep sharing unchanged.
 
 **Outputs to `weeks/<ISO-week>/`** (gitignored — personal):
 
@@ -256,7 +260,7 @@ Files to fill in:
 
 For job-researcher: also seed `jobs/me/resume.md` + `jobs/me/interests.md` (skill auto-fetches from your site if missing).
 
-For growth-buddy: copy `.env.example` → `.env`, fill three Google file IDs (`WEEKLY_COACH_CHARTER_DOC_ID`, `WEEKLY_COACH_SHEET_ID`, `WEEKLY_COACH_DAILY_LOG_FOLDER_ID`). All three docs must be shared "anyone with the link". `.env` is gitignored.
+For Growth Buddy and daily notes, copy `.env.example` to `.env` and set `WEEKLY_COACH_REFLECTIONS_ROOT_ID` to the Reflections folder ID. Keep it private.
 
 For shopping-advisor: scaffold `.claude/skills/shopping-context/` with five files (gitignored):
 
@@ -276,7 +280,7 @@ Highest-leverage 20 minutes you'll spend.
 - PostHog telemetry: `[setup/posthog-setup.md](setup/posthog-setup.md)`
 - Granola (job-researcher meeting pull): MCP entry already in `.mcp.json` — sign in once.
 - Playwright profile (auth-walled research): `~/.claude-playwright-profile` — sid logs into LinkedIn / Levels.fyi once, sessions persist.
-- Growth-buddy: no MCP needed. Public Google export endpoints used directly.
+- Growth Buddy uses the host’s Drive, Docs and Sheets connector.
 
 ### 4. Run
 
