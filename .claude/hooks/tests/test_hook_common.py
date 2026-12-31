@@ -116,13 +116,13 @@ class TranscriptChangedTest(unittest.TestCase):
 class ShouldRunTest(unittest.TestCase):
     def test_short_circuits_on_stdin_marker(self):
         self.assertTrue(hc.should_run(
-            {"last_assistant_message": "# Morning Triage today"},
-            hook_name="t", transcript=None, assistant_marker="Morning Triage",
+            {"last_assistant_message": "# Daily Summary today"},
+            hook_name="t", transcript=None, assistant_marker="Daily Summary",
         ))
 
     def test_skips_when_no_transcript_and_no_signal(self):
         self.assertFalse(hc.should_run(
-            {}, hook_name="t", transcript=None, assistant_marker="Morning Triage",
+            {}, hook_name="t", transcript=None, assistant_marker="Daily Summary",
         ))
 
     def test_runs_when_tail_contains_command(self):

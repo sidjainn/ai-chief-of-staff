@@ -8,7 +8,6 @@ It uses skills and hooks together as a system — not one feature at a time. Eve
 ```
 /weekly-coach                    # Weekly reflection + next-week planning
   └── reads the latest charter, weekly plans and journals across Reflections year folders through the host’s Google connector
-  └── reads latest private Garmin data for a dated running summary in the weekly reflection
   └── compares six weeks of patterns and twelve weeks of episodic evidence
   └── reviews prior interventions, preserving uncertainty and corrections
   └── invites an optional first reflection, then discusses the evidence before planning
@@ -17,6 +16,10 @@ It uses skills and hooks together as a system — not one feature at a time. Eve
   └── reads maps/strengths.md for capabilities and counterexamples
   └── updates immunity-map + intervention-ledger (§1 rewritten, §2 rolled) + weekly-coach-log
   └── hook captures counts + state + intervention-hit-rate + interference to PostHog
+
+/garmin-monthly-coach            # Standalone monthly training review or sync only
+  └── reads the Garmin connector and private garmin/ database and profile
+  └── saves dated reviews only in the private Garmin directory
 
 /what-did-i-get-done-today       # Nightly 10pm note — accountability + closure for the day
   └── reads Instinct + own WhatsApp msgs, Drive journals, Gmail, Calendar, Granola, Claude Code + Codex sessions
@@ -35,56 +38,23 @@ It uses skills and hooks together as a system — not one feature at a time. Eve
 
 "had a call w/ <co>"             # Auto-triggers job-research skill
   └── routes to update workflow  # If <co> already in jobs/
-
-/email-triage                    # Morning triage (email + calendar)
-  └── reads context/             # Priorities, team, comms style
-  └── triggers hook              # Logs triage to email-runs/<DATE>.md
-
-"draft a reply"                  # After triage flags an email
-  └── activates email-reply skill
-  └── reads communication-style.md + my-team.md
-
-/shopping-assist <product>       # Pre-purchase advisor
-  └── reads shopping-context/    # profile, inventory, interests, budget, sources
-  └── reads Flipkart + Swiggy xlsx + Gmail (recent orders)
-  └── 3-candidate shortlist w/ 5-dim scoring + cross-platform price parity
-  └── card-discount math (Flipkart Axis / SBI Rupay / Swiggy HDFC)
-  └── writes .shopping/reccos/<slug>/{brief,shortlist,price-parity,verdict}.md
-  └── appends shopping-advise-log; hook captures to PostHog
-
-/reccos [topic]                  # Proactive discovery
-  └── same shopping-context/
-  └── 3-5 tagged items ([upgrade]/[gap]/[interest-match]/[swap-from-current])
-  └── always includes mfr + retailer + 1 social link
-  └── deep-dive via /shopping-assist <slug>
-  └── appends shopping-reccos-log; hook captures to PostHog
 ```
 
 ## Key files
 
 | File | Purpose |
 |------|---------|
-| `.claude/skills/email-triage/context/my-priorities.md` | What matters this quarter (gitignored, real personal content) |
-| `.claude/skills/email-triage/context/my-team.md` | Who people are and how to handle them (gitignored) |
-| `.claude/skills/email-triage/context/communication-style.md` | How I write — voice and rules (gitignored) |
-| `.claude/skills/email-triage/example.context/` | Public template — sample dummy context committed for repo readers; never read at runtime |
 | `.claude/skills/weekly-coach/SKILL.md` | Weekly reflection + planning skill — slash `/weekly-coach` |
-| `.claude/skills/garmin-monthly-coach/SKILL.md` | Garmin incremental refresh, monthly review, and weekly-report method |
+| `.claude/skills/garmin-monthly-coach/SKILL.md` | Standalone Garmin sync and monthly review |
 | `garmin/` | Private Garmin database and coaching profile, symlinked from `ai-chief-of-staff-private`; ignored by Git in this public repo |
 | `.claude/skills/what-did-i-get-done-today/SKILL.md` | Nightly "what did i get done" note — slash `/what-did-i-get-done-today`; scheduled 10pm IST |
 | `.claude/skills/what-did-i-get-done-today/context/sources.md` | WhatsApp ids + voice guide id (gitignored, symlinked to private repo) |
 | `what-i-got-done/<YYYY>/<DATE>.md` | Daily notes (gitignored, symlinked to private repo) |
 | `.claude/skills/job-research/SKILL.md` | Heavy first-pass research on a new company — slash `/job-research`; auto-triggers on JDs / job URLs / "interviewing at X" |
 | `.claude/skills/update-job/SKILL.md` | Light post-meeting update on an already-tracked company — slash `/update-job`; auto-triggers on meeting recaps / "had a call with X" / pasted notes mentioning a tracked co |
-| `.claude/skills/email-triage/SKILL.md` | Morning email + calendar triage — slash `/email-triage` |
-| `.claude/skills/email-reply/SKILL.md` | Email drafting skill — auto-triggers on "draft a reply" |
 | `jobs/me/resume.md` | Sid's resume — read every job-research invocation |
 | `jobs/me/interests.md` | What sid wants in a role — used to score fit |
 | `.claude/hooks/_hook_common.py` | Shared library — transcript resolution, .env loading, JSONL parse, idempotency, PostHog capture, pre-gate cache |
-| `.claude/hooks/post_triage_log.py` | Auto-log hook (writes to `email-runs/<DATE>.md`) |
-| `email-runs/<DATE>.md` | Per-day triage runs (gitignored) — one file per day, one section per run |
-| `.claude/hooks/posthog_capture.py` | PostHog event hook for email-triage |
-| `logs/posthog-email-triage-sent.log` | Idempotency ledger — sent triage events (gitignored) |
 | `.claude/skills/weekly-coach/charter-pillar-modes.md` | Pillar-mode tags (cadence/episodic/hybrid) — coach lens for charter coverage |
 | `.claude/hooks/posthog_weekly_coach_capture.py` | PostHog event hook for weekly-coach |
 | `.claude/hooks/posthog_job_research_capture.py` | PostHog event hook for job-research |
@@ -96,26 +66,7 @@ It uses skills and hooks together as a system — not one feature at a time. Eve
 | `maps/intervention-ledger.md` | Coach interventions by type and verified outcome. §1 standing register (rewritten each run: what lands, what doesn't, retired reads) + §2 rolling table, last 6 weeks (gitignored, symlinked to private repo) |
 | `maps/strengths.md` | Demonstrated strengths, conditions, limits and retracted reads (gitignored, symlinked to private repo) |
 | `maps/intervention-archive.md` | Frozen verbatim ledger trail for weeks aged out of §2 — never rewritten (gitignored, symlinked to private repo) |
-| `.claude/skills/shopping-assist/SKILL.md` | Pre-purchase advisor — slash `/shopping-assist <product>` |
-| `.claude/skills/shopping-reccos/SKILL.md` | Proactive discovery — slash `/reccos [topic]` |
-| `.claude/skills/shopping-context/*.md` | Shared shopping context (gitignored): profile, inventory, interests, budget-rules, data-sources |
-| `.shopping/reccos/<slug>/` | Per-advise output: brief + shortlist + price-parity + verdict (gitignored) |
-| `.claude/hooks/posthog_shopping_capture.py` | PostHog event hook for shopping-assist + shopping-reccos |
-| `logs/shopping-advise-log.md` | Per-/shopping-assist log blocks (gitignored) |
-| `logs/shopping-reccos-log.md` | Per-/reccos log blocks (gitignored) |
-| `logs/posthog-shopping-sent.log` | Idempotency ledger for shopping PostHog events (gitignored) |
-
-## Updating your context
-
-These files are the system's brain. Keep them current:
-- Update `my-priorities.md` each quarter
-- Update `my-team.md` when org changes
-- Update `communication-style.md` if you correct the output repeatedly
 
 ## Rules for Claude in this project
 
-- Always read context files before triaging or drafting
-- Never open with "I hope this email finds you well" or any banned phrase from communication-style.md
-- Hartwell Group emails always CC Marcus Webb and Sarah Chen
-- When in doubt about priority, refer to my-priorities.md
 - The weekly log is auto-generated — do not edit it manually

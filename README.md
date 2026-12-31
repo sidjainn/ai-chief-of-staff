@@ -14,11 +14,9 @@ Every workflow is a skill — so the same setup ports cleanly to Codex or any ot
 | Use case                       | Trigger                                                                                                  | What it does                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Growth Buddy**               | `/weekly-coach`                                                                                          | Monday reflection + planning coach. Reads the latest charter, weekly plans and monthly journals across years from Reflections. Discusses the week, helps you refine your priorities and updates one private `weeks/<ISO-week>/reflection.md` plus coach memory in `maps/`. The Stop hook captures `weekly_coach_run`. |
+| **Garmin Monthly Coach** | `/garmin-monthly-coach` | Reviews training using the Garmin connector and the private database. |
 | **Day Closer**                 | `/what-did-i-get-done-today` · scheduled 10pm                                                             | Nightly "what did i get done today?" note for accountability + closure. Reads the day's delta from Instinct (WhatsApp to-do agent) + own WhatsApp messages, Gmail, Calendar, Granola, and Claude Code / Codex sessions + git commits. Writes a short note in sid's voice — done / let go / tomorrow. Pushed straight to the private repo under `what-i-got-done/`. Hook posts `what_i_got_done` to PostHog w/ the full note body + section counts. |
 | **Job Researcher**             | `/job-research <jd-or-link>` · `/update-job <slug>` · pasted JD / "interviewing at X" / "had a call w/ " | Deep research per company w/ parallel subagents (company / role / comp / interviewers / Granola). Verification pass cross-checks numbers. Synthesizes candidate-personalized doc under `jobs/<slug>/`. Re-runs append dated updates — running doc as memory. Light update path pulls fresh Granola (w/ deeplink) + folds in notes, no re-research.                                          |
-| **Email Triage (WIP)**         | `/email-triage`                                                                                          | Daily triage across Gmail + Calendar. P0/P1/P2 brief tuned to your priorities, team, voice. Draft replies activate the `email-reply` skill — voice-matched, banned-phrase-aware, correct CCs. Hook auto-logs every run for monthly pattern review. Context refinement pending, gcal mcp connection pending.                                                                                |
-| **Shopping Advisor**           | `/shopping-assist <product>` · `/reccos [topic]`                                                          | Pre-purchase advisor + proactive discovery. Reads shared `shopping-context/` (profile, inventory, interests, budget-rules, data-sources) + Flipkart/Swiggy xlsx + Gmail to ground every recommendation in your values, household, owned cards, and order history. `/shopping-assist` returns a 3-candidate shortlist w/ 5-dim scoring, cross-platform price-parity, card-discount math (Flipkart Axis / SBI Rupay / Swiggy HDFC). `/reccos` surfaces 3-5 tagged items ([upgrade] / [gap] / [interest-match] / [swap-from-current]) for discovery. Context-capture catches preferences mid-convo and offers to persist them. Hook posts `shopping_advise_run` / `shopping_reccos_run` events to PostHog. |
-
 
 ---
 
@@ -35,7 +33,7 @@ Every use case follows the same pattern:
 artifacts/         # running docs (logs/, jobs/<slug>/, ...) — memory, not snapshots
 ```
 
-- **Skills** = the workflow. Type `/<skill-name>` to invoke, or trigger via natural-language phrases ("draft a reply", "interviewing at X", "had a call w/ ").
+- **Skills** = the workflow. Type `/<skill-name>` to invoke, or trigger via natural-language phrases ("interviewing at X", "had a call w/ ").
 - **Hooks** = invisible. Run after tool calls, persist state. Useful for transmitting events to posthog.
 - **Artifacts** = append-only. Re-runs add dated sections, never overwrite.
 
@@ -58,25 +56,13 @@ ai-chief-of-staff/
 │   │   │   ├── example.context/        # Public template — WhatsApp ids, voice guide id
 │   │   │   └── context/                # Real ids (gitignored)
 │   │   ├── job-research/SKILL.md       # job-researcher (heavy first-pass)      — /job-research
-│   │   ├── update-job/SKILL.md         # post-meeting light update              — /update-job
-│   │   ├── email-triage/
-│   │   │   ├── SKILL.md                # email-triage (P0/P1/P2 brief)          — /email-triage
-│   │   │   ├── example.context/        # Public template — sample priorities/team/voice
-│   │   │   └── context/                # Real personal content (gitignored)
-│   │   ├── email-reply/SKILL.md        # email-reply (voice-matched draft)      — auto on "draft a reply"
-│   │   ├── shopping-assist/SKILL.md    # pre-purchase advisor                   — /shopping-assist
-│   │   ├── shopping-reccos/SKILL.md    # proactive discovery                    — /reccos
-│   │   └── shopping-context/*.md       # Shared shopping context (gitignored): profile, inventory, interests, budget-rules, data-sources
+│   │   └── update-job/SKILL.md         # post-meeting light update              — /update-job
 │   ├── scripts/
 │   │   └── fetch-coach-sources.sh      # Plans and checks reads from Reflections
 │   └── hooks/
-│       ├── post-triage-log.sh          # Auto-log after Gmail MCP → email-runs/<DATE>.md
-│       ├── posthog-capture.sh          # Triage telemetry → PostHog
-│       ├── posthog-job-research-capture.sh  # Job-research telemetry → PostHog
-│       ├── posthog-weekly-coach-capture.sh  # Weekly-coach telemetry → PostHog
-│       ├── posthog_what_i_got_done_capture.py  # Daily note body + counts → PostHog
-│       └── posthog_shopping_capture.py       # Shopping (advise + reccos) telemetry → PostHog
-├── email-runs/<DATE>.md                # email-triage artifacts (gitignored) — one file per day, one section per run
+│       ├── posthog_job_research_capture.py  # Job-research telemetry → PostHog
+│       ├── posthog_weekly_coach_capture.py  # Weekly-coach telemetry → PostHog
+│       └── posthog_what_i_got_done_capture.py  # Daily note body + counts → PostHog
 ├── jobs/                               # job-researcher artifacts
 │   ├── me/
 │   │   ├── resume.md                   # Candidate lens
@@ -91,9 +77,7 @@ ai-chief-of-staff/
 │   └── reflection.md                   # single doc — patterns + next-week major items folded in
 ├── garmin/                             # private symlink to ai-chief-of-staff-private/garmin; never commit Garmin data
 ├── maps/                               # growth-buddy memory (gitignored, symlinked to private): immunity-map · intervention-ledger · weekly-coach-log
-├── .shopping/reccos/<slug>/            # shopping-advisor artifacts (gitignored) — brief / shortlist / price-parity / verdict
 ├── logs/                               # hook idempotency ledgers + per-run log blocks (gitignored)
-├── demo/                               # Before/after walkthroughs
 └── setup/                              # MCP + PostHog setup guides
 ```
 
@@ -119,16 +103,19 @@ Use `--daily START END` for an inclusive range of journal dates. Hosts can read 
 
 **Private outputs** (gitignored)
 
-- `weeks/<ISO-week>/reflection.md` — one dated review with carry-forward, state, wins, running, unresolved items, patterns, charter coverage and priorities. The coach saves the record after you decide.
+- `weeks/<ISO-week>/reflection.md` — one dated review with carry-forward, state, wins, unresolved items, patterns, charter coverage and priorities. The coach saves the record after you decide.
 - `maps/immunity-map.md` — competing explanations, optional tests and dated corrections. Repetition alone doesn't establish avoidance.
 - `maps/intervention-ledger.md` — outcomes of distinct coaching suggestions, with unknowns left unscored. Preserve corrections and archive older rows.
-- `Running (Garmin)` — when private Garmin data is available, the reflection includes run volume, easy-long and structured-session adherence, data freshness, and relevant dated trend context. The source database and athlete-specific profile stay in the private companion repository.
 
 The coach can challenge your interpretation when the evidence warrants it. You can disagree, revise the plan, or decide to make no new commitments. Corrections stay with the same week's record.
 
 **Hook:** Stop-hook fires after the run, posts `weekly_coach_run` event to PostHog w/ item counts + state (depleted/steady/charged) + intervention-hit-rate + top interference type. The hit rate measures uptake of the coach's suggestions.
 
-**Garmin integration:** The reusable protocol lives in `.claude/skills/garmin-monthly-coach/`. One canonical database, athlete-specific profile, and timestamped reviews live in the private companion repo under `garmin/`. `/weekly-coach` adds a dated running summary to its private reflection; the monthly Garmin routine runs the full trend review.
+---
+
+## Garmin Monthly Coach
+
+Run `/garmin-monthly-coach` in Claude Code or `$garmin-monthly-coach` in Codex from this project. Use a host with the Garmin connector and access to the private `garmin/` directory. The review compares consecutive 28-day periods and the longer baseline. It saves one dated report under `garmin/reports/`, updates the review log, latest link and changelog, and skips an already completed date. Ask for a sync only to refresh data without making a report.
 
 ---
 
@@ -165,72 +152,6 @@ Or natural: "had a call w/ Posthog", "Posthog debrief". Pulls fresh Granola (w/ 
 
 ---
 
-## Use case 3 — Email Triage
-
-```
-/email-triage
-```
-
-Pulls Gmail (Gmail MCP) + Calendar (Google Calendar MCP), reads `context/` files, produces P0/P1/P2 brief.
-
-- **Without context:** generic summaries, no prioritization.
-- **With context:** knows stakeholders, deadlines, noise filters.
-
-After triage flags an email:
-
-```
-draft a reply to the manoj email
-```
-
-`email-reply` skill activates. Reads `communication-style.md` + `my-team.md` before writing. Output: short, direct, voice-matched, correct CCs. Banned phrases blocked.
-
-Every triage fires a `PostToolUse` hook → `email-runs/<DATE>.md` (one file per day, one section per run). After a month:
-
-```
-"Look at last month of email-runs. What patterns? Where am I spending time
- that doesn't match my stated priorities?"
-```
-
-See `[demo/triage-before.md](demo/triage-before.md)` vs `[demo/triage-after.md](demo/triage-after.md)`, `[demo/email-draft-before.md](demo/email-draft-before.md)` vs `[demo/email-draft-after.md](demo/email-draft-after.md)`.
-
----
-
-## Use case 4 — Shopping Advisor
-
-```
-/shopping-assist <product>
-/reccos [topic]
-```
-
-Pre-purchase advisor + proactive discovery. Two skills, one shared context store.
-
-**`/shopping-assist`** — paste what you're about to buy ("office chair, current HOF mesh, 2yr, lumbar pain after 6h"). Skill:
-
-1. Reads all five `shopping-context/` files (profile / inventory / interests / budget-rules / data-sources).
-2. Pulls relevant order history — Flipkart xlsx, Swiggy xlsx if food-adjacent, Gmail for anything else.
-3. Researches 5-8 candidates on the open web (Reddit, YouTube, manufacturer pages, Indian retailer reviews).
-4. Filters to a 3-candidate shortlist on disqualifiers (out-of-budget / out-of-stock / banned brand or category).
-5. Scores each on 5 dims: **value · nature · user-friendly · reviews · budget-fit** — every score backed by a citation link.
-6. Runs cross-platform price-parity (≥3 retailers per item) + applies card-discount math using your owned cards (Flipkart Axis / SBI Rupay / Swiggy HDFC) — flags borrowable-card opportunities only when material.
-7. Writes `.shopping/reccos/<slug>/` w/ four artifacts: `brief.md`, `shortlist.md`, `price-parity.md`, `verdict.md`. Renders terse inline verdict.
-8. Stop-hook posts `shopping_advise_run` to PostHog w/ top pick + retailer + effective price + values winner.
-
-**`/reccos`** — proactive discovery. Optional topic arg (`/reccos kitchen`, `/reccos endurance`) or broad scan. Surfaces 3-5 items tagged `[upgrade]` / `[gap]` / `[interest-match]` / `[swap-from-current]`. Each item: 1-line why-for-you + 1 alt + manufacturer / retailer / 1 social link (Reddit / YouTube / Twitter). Lightweight — no per-item file dump. Deep-dive any pick via `/shopping-assist <slug>`. Hook posts `shopping_reccos_run` to PostHog.
-
-**Context capture (mid-conversation):** if you surface a preference while talking ("no leather", "raise headphone ceiling to ₹15K", "got into pickleball"), skill proposes a diff to the right file (`profile.md` / `interests.md` / `budget-rules.md`) and asks `y/n` before writing. Explicit signals (`save: X`, `remember Y`) skip the prompt. Never auto-writes `inventory.md` — purchases only.
-
-**Hard rules:**
-
-- Always link — every candidate, every review citation. No bare brand names.
-- Min 3 retailers in price-parity. Non-negotiable.
-- Card-discount layer mandatory — effective price (after best owned card) is the headline number.
-- Default "for self, in Bangalore" — explicit override required for Agra / dad / friends.
-- Ovo-veg default for food-adjacent.
-- Re-running same slug overwrites `.shopping/reccos/<slug>/` (clean re-run).
-- Never writes to `inventory.md` (recommendation ≠ purchase).
-
----
-
 ## Quick start
 
 ### 1. Clone
@@ -243,36 +164,9 @@ claude
 
 ### 2. Personalize context
 
-Replace dummy data:
-
-Email-triage + email-reply read context from `.claude/skills/email-triage/context/`. The repo ships a public template at `.claude/skills/email-triage/example.context/` — copy it and edit:
-
-```bash
-cp -r .claude/skills/email-triage/example.context .claude/skills/email-triage/context
-# then edit the 3 files inside .claude/skills/email-triage/context/ (gitignored)
-```
-
-Files to fill in:
-
-- `my-priorities.md` — quarterly goals
-- `my-team.md` — manager, reports, stakeholders
-- `communication-style.md` — voice + rules
-
-For job-researcher: also seed `jobs/me/resume.md` + `jobs/me/interests.md` (skill auto-fetches from your site if missing).
+For job-researcher: seed `jobs/me/resume.md` + `jobs/me/interests.md` (skill auto-fetches from your site if missing).
 
 For Growth Buddy and daily notes, copy `.env.example` to `.env` and set `WEEKLY_COACH_REFLECTIONS_ROOT_ID` to the Reflections folder ID. Keep it private.
-
-For shopping-advisor: scaffold `.claude/skills/shopping-context/` with five files (gitignored):
-
-- `profile.md` — identity, household(s), values, payment methods (Flipkart Axis / SBI Rupay / Swiggy HDFC etc.), no-go list
-- `inventory.md` — durable goods owned, tagged by address; never auto-updated from advisor output
-- `interests.md` — hobbies, curiosities, active to-dos w/ purchase implications
-- `budget-rules.md` — per-category ceilings + buy-once-cry-once caps + no-go brands
-- `data-sources.md` — paths to Flipkart / Swiggy xlsx + Gmail query template
-
-First-time bootstrap: ask Claude to draft all five from your order-history xlsx + charter + daily logs, then review.
-
-Highest-leverage 20 minutes you'll spend.
 
 ### 3. Set up MCPs (optional)
 
@@ -286,23 +180,21 @@ Highest-leverage 20 minutes you'll spend.
 
 ```
 /weekly-coach                            # growth-buddy (Monday morning)
+/garmin-monthly-coach                    # monthly training review
 /job-research <jd-or-link>               # job-researcher
 /update-job <slug>                       # post-meeting light update
-/email-triage                            # email-triage
-/shopping-assist <product>               # shopping-advisor (pre-purchase)
-/reccos [topic]                          # shopping-advisor (proactive discovery)
+/what-did-i-get-done-today               # daily note
 ```
 
 ---
 
 ## Updating the system
 
-- **Daily:** `/email-triage`. Hook auto-logs.
-- **Pre-purchase:** `/shopping-assist <product>` — 3-candidate shortlist w/ price-parity + card-discount math. `/reccos` for discovery.
+- **Daily:** `/what-did-i-get-done-today` for a daily note.
 - **Post-meeting:** `/update-job <slug>` or "had a call w/ " — running doc accumulates.
 - **Weekly (Mon):** `/weekly-coach` — reflection doc gets richer w/ every week of data.
-- **Monthly:** review `email-runs/` vs `my-priorities.md`. Adjust context files where output drifted.
-- **Quarterly:** update `my-priorities.md` + annual charter. Whole system reorients.
+- **Monthly:** `/garmin-monthly-coach` for a training review.
+- **Quarterly:** revisit the annual charter.
 - **Output off?** Correct Claude once, then update the relevant context file. Never correct twice.
 
 ---

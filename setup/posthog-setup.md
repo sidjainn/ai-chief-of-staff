@@ -1,8 +1,6 @@
 # PostHog Setup Guide — Analytics for the Chief of Staff
 
-Track how often `/email-triage` runs, the P0/P1/P2 mix over time, and build a dashboard over it. Setup takes about 5 minutes.
-
-> Use a **new, personal PostHog project** — not a shared/production one. The hook sends data on every triage run.
+The hooks can record `weekly_coach_run`, `job_research_run`, `job_research_update` and `what_i_got_done`. Use a private project. The daily note event includes its full text. Review the payloads before enabling capture.
 
 ---
 
@@ -57,25 +55,7 @@ echo $POSTHOG_PERSONAL_API_KEY | head -c 8   # → phx_
 
 ## 3. Register the PostHog MCP server
 
-The capture hook (`posthog-capture.sh`) is already registered in both `PostToolUse` and `Stop` arrays in `.claude/settings.json` — no changes needed there.
-
-You do need to add the PostHog MCP server so Claude can read your project (create dashboards, run queries, etc.). Add this under `mcpServers` in `.claude/settings.json`:
-
-```json
-"mcpServers": {
-  "gmail": {
-    "type": "http",
-    "url": "https://gmail.mcp.claude.com/mcp"
-  },
-  "posthog": {
-    "type": "http",
-    "url": "https://mcp.posthog.com/mcp",
-    "headers": {
-      "Authorization": "Bearer ${POSTHOG_PERSONAL_API_KEY}"
-    }
-  }
-}
-```
+The repository registers the job research hook on `PostToolUse` and `Stop`. Weekly coaching and daily notes use `Stop`. See [settings](../.claude/settings.json). The PostHog MCP server in `.mcp.json` uses the personal key for queries.
 
 Restart Claude Code after editing so the MCP server picks up the env var.
 
@@ -89,46 +69,15 @@ Start a new Claude Code session from the project root and run `/mcp`. You should
 
 In a Claude session, ask: "Use the PostHog MCP to get the current project details." It should return your new project (confirm the ID is **not** any production project).
 
-### Hook fires
+### Test capture offline
 
-```bash
-# Send a test event directly (sanity check before running /email-triage):
-curl -s -X POST -H "Content-Type: application/json" \
-  -d "{\"api_key\":\"$POSTHOG_API_KEY\",\"event\":\"setup_test\",\"distinct_id\":\"$(whoami)\"}" \
-  "$POSTHOG_HOST/i/v0/e/"
-# Expect: {"status":1} or similar 1xx status
-```
-
-Then run `/email-triage` in Claude Code. After it completes:
-
-- `email-runs/<YYYY-MM-DD>.md` gets a new `## HH:MM` section (file is created if first run of the day).
-- `logs/hook-debug.log` shows `[posthog] PostHog response: {"status":1}`.
-- In PostHog, **Activity → Live events** shows `triage_run` with `p0_count`, `p1_count`, `p2_count` properties.
-
-### Graceful degradation
-
-`unset POSTHOG_API_KEY` in a shell, run `/email-triage`, and confirm the triage still logs to `email-runs/<DATE>.md` (the hook exits 0 silently when the key is missing).
-
----
-
-## 5. Build the dashboard
-
-Once 3+ events have landed, ask Claude in a session:
-
-> "Using the PostHog MCP, create a dashboard called 'Chief of Staff Telemetry' with three insights:
-> 1. Daily trend of `triage_run` over 30 days.
-> 2. Weekly average of `p0_count`, `p1_count`, `p2_count`.
-> 3. Day-of-week breakdown of `triage_run` count."
-
-The dashboard is regenerable via MCP — no code artifact needed.
-
----
+From the repository root, run `python3 -m pytest .claude/hooks/tests` with pytest installed. Capture tests use synthetic inputs and mocked delivery. For a real run, check the expected event in your private project.
 
 ## Troubleshooting
 
 | Symptom | Likely cause |
 |---|---|
-| `/mcp` doesn't list `posthog` | MCP entry missing from `settings.json` (see step 3), or `POSTHOG_PERSONAL_API_KEY` unset in the shell that launched Claude Code |
-| No events in PostHog, no errors in `hook-debug.log` | `posthog-capture.sh` not in the hook arrays in `settings.json` |
+| `/mcp` doesn't list `posthog` | MCP entry missing from `.mcp.json` (see step 3), or `POSTHOG_PERSONAL_API_KEY` unset in the shell that launched Claude Code |
+| No events in PostHog, no errors in `hook-debug.log` | Check the workflow hook path in `.claude/settings.json` |
 | `curl failed` in `hook-debug.log` | Wrong `POSTHOG_HOST` or invalid `phc_…` key |
 | `403 / 401` response | Using personal key (`phx_…`) where project key (`phc_…`) is expected, or vice versa |
