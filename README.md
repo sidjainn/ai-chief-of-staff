@@ -13,7 +13,7 @@ Every workflow is a skill — so the same setup ports cleanly to Codex or any ot
 
 | Use case                       | Trigger                                                                                                  | What it does                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Growth Buddy**               | `/weekly-coach`                                                                                          | Monday reflection + planning coach. Reads the latest charter, weekly plans and monthly journals across years from Reflections. Surfaces 6-week patterns — avoidance, drift, breakthroughs — and diagnoses *why* items stick (interference + immunity-to-change). Scores last week's coaching moves to learn what actually moves sid. Writes `weeks/<ISO>/reflection.md` (single doc, state-scaled 2-4 major items) + appends coach memory under `maps/` (immunity-map, intervention-ledger, summary log). Stop-hook posts `weekly_coach_run` to PostHog w/ counts + state + intervention-hit-rate. |
+| **Growth Buddy**               | `/weekly-coach`                                                                                          | Monday reflection + planning coach. Reads the latest charter, weekly plans and monthly journals across years from Reflections. Reviews goals and prior decisions, suggests priorities and updates one private `weeks/<ISO-week>/reflection.md` plus coach memory in `maps/`. The Stop hook captures `weekly_coach_run`. |
 | **Day Closer**                 | `/what-did-i-get-done-today` · scheduled 10pm                                                             | Nightly "what did i get done today?" note for accountability + closure. Reads the day's delta from Instinct (WhatsApp to-do agent) + own WhatsApp messages, Gmail, Calendar, Granola, and Claude Code / Codex sessions + git commits. Writes a short note in sid's voice — done / let go / tomorrow. Pushed straight to the private repo under `what-i-got-done/`. Hook posts `what_i_got_done` to PostHog w/ the full note body + section counts. |
 | **Job Researcher**             | `/job-research <jd-or-link>` · `/update-job <slug>` · pasted JD / "interviewing at X" / "had a call w/ " | Deep research per company w/ parallel subagents (company / role / comp / interviewers / Granola). Verification pass cross-checks numbers. Synthesizes candidate-personalized doc under `jobs/<slug>/`. Re-runs append dated updates — running doc as memory. Light update path pulls fresh Granola (w/ deeplink) + folds in notes, no re-research.                                          |
 | **Email Triage (WIP)**         | `/email-triage`                                                                                          | Daily triage across Gmail + Calendar. P0/P1/P2 brief tuned to your priorities, team, voice. Draft replies activate the `email-reply` skill — voice-matched, banned-phrase-aware, correct CCs. Hook auto-logs every run for monthly pattern review. Context refinement pending, gcal mcp connection pending.                                                                                |
@@ -105,7 +105,7 @@ ai-chief-of-staff/
 /weekly-coach
 ```
 
-Monday-morning ritual. Reflects on prior week, surfaces patterns across last 6 weeks (not just one), names what you're avoiding, names what's breaking through, sets intentions aligned to your annual charter.
+The coach reviews the past week against your original commitments, looks for patterns over time and helps you plan the next week. You decide what to carry forward.
 
 Weekly coaching and daily notes use the running AI's signed-in Google connector. They share [one source guide](.claude/scripts/coach-sources.md). The latest annual charter may be in the previous year's folder. The coach checks six and twelve weeks by date. It reports missing weeks and journal days.
 
@@ -117,16 +117,16 @@ bash .claude/scripts/fetch-coach-sources.sh --plan --as-of 2027-01-04
 
 Use `--daily START END` for an inclusive range of journal dates. Hosts can read the planned sources directly or pass connector replies to `--connector`. Only use `--gws` when the connector is absent and the Google Workspace CLI already has read access. Connector runs need no CLI sign-in. Keep sharing unchanged.
 
-**Outputs to `weeks/<ISO-week>/`** (gitignored — personal):
+**Private outputs** (gitignored)
 
-- `reflection.md` — single doc: what last week revealed, multi-week avoidance / drift / breakthrough threads, *why* the stuck things stick, and 2-4 major items for next week scaled to your current energy (you plan the detail in your own sheet)
-- `maps/immunity-map.md` — for anything stuck 3+ weeks: the competing-commitment hypothesis + big assumption + a safe smallest test to disprove it. Append-only — the evolution stays visible.
-- `maps/intervention-ledger.md` — every coaching push tagged by type + scored next week (acted / deflected). Over time the coach leads with the moves you actually act on.
+- `weeks/<ISO-week>/reflection.md` — one dated review with carry-forward, state, wins, running, unresolved items, patterns, charter coverage and priorities. Coach suggestions stay provisional until you decide.
+- `maps/immunity-map.md` — competing explanations, optional tests and dated corrections. Repetition alone doesn't establish avoidance.
+- `maps/intervention-ledger.md` — outcomes of distinct coaching suggestions, with unknowns left unscored. Preserve corrections and archive older rows.
 - `Running (Garmin)` — when private Garmin data is available, the reflection includes run volume, easy-long and structured-session adherence, data freshness, and relevant dated trend context. The source database and athlete-specific profile stay in the private companion repository.
 
-Coach voice — pushes back. Names the question you're avoiding. Diagnoses, doesn't just flag. Scales the load to your state — a depleted week gets fewer, smaller items, not four big rocks. Asks 3 sharp questions back. No assistant fluff.
+The coach identifies strengths and discrepancies, offers grounded questions and scales suggested priorities to your capacity. You can correct its interpretation and revise the plan.
 
-**Hook:** Stop-hook fires after the run, posts `weekly_coach_run` event to PostHog w/ item counts + state (depleted/steady/charged) + intervention-hit-rate + top interference type. Planning trends *and* what-works-on-you become observable over time.
+**Hook:** Stop-hook fires after the run, posts `weekly_coach_run` event to PostHog w/ item counts + state (depleted/steady/charged) + intervention-hit-rate + top interference type. The hit rate measures uptake of the coach's suggestions.
 
 **Garmin integration:** The reusable protocol lives in `.claude/skills/garmin-monthly-coach/`. One canonical database, athlete-specific profile, and timestamped reviews live in the private companion repo under `garmin/`. `/weekly-coach` adds a dated running summary to its private reflection; the monthly Garmin routine runs the full trend review.
 

@@ -9,11 +9,11 @@ It uses skills and hooks together as a system — not one feature at a time. Eve
 /weekly-coach                    # Weekly reflection + next-week planning
   └── reads the latest charter, weekly plans and journals across Reflections year folders through the host’s Google connector
   └── reads latest private Garmin data for a dated running summary in the weekly reflection
-  └── 6-week patterns + WHY-it-sticks   # interference + immunity-to-change diagnosis
-  └── scores last week's coaching moves # intervention ledger — learns what moves sid
-  └── state-scaled major items   # depleted week → fewer/smaller items (read journal energy first)
-  └── writes weeks/<ISO>/        # reflection.md (single doc — patterns + 2-4 major items folded in)
-  └── reads maps/strengths.md      # majors must point his edge at something worth it
+  └── compares six weeks of patterns and twelve weeks of episodic evidence
+  └── reviews prior interventions, preserving uncertainty and corrections
+  └── suggests priorities within current capacity for the user to revise
+  └── writes weeks/<ISO-week>/reflection.md and reconciles the same record after discussion
+  └── reads maps/strengths.md for capabilities and counterexamples
   └── updates immunity-map + intervention-ledger (§1 rewritten, §2 rolled) + weekly-coach-log
   └── hook captures counts + state + intervention-hit-rate + interference to PostHog
 
@@ -90,10 +90,10 @@ It uses skills and hooks together as a system — not one feature at a time. Eve
 | `.claude/hooks/posthog_what_i_got_done_capture.py` | PostHog event hook for what-did-i-get-done-today — Stop hook, also called directly by the skill |
 | `logs/posthog-what-i-got-done-sent.log` | Idempotency ledger — one line per note date + body hash (gitignored) |
 | `weeks/<ISO>/` | Per-week reflection.md — single doc (gitignored) |
-| `maps/weekly-coach-log.md` | Machine-readable summary log, one block per run — PostHog hook scans this (gitignored, symlinked to private repo) |
-| `maps/immunity-map.md` | Root-cause (competing commitment + big assumption) per chronic-stuck item; corrections added as dated lines (gitignored, symlinked to private repo) |
-| `maps/intervention-ledger.md` | Every coach push tagged by type + outcome — learns what moves sid. §1 standing register (rewritten each run: what lands, what doesn't, retired reads) + §2 rolling table, last 6 weeks (gitignored, symlinked to private repo) |
-| `maps/strengths.md` | Demonstrated strengths from 6mo of evidence — the engine (generate alone / unstick via contact), the unlock mechanism for 3+ week stuck items, retracted coach reads (gitignored, symlinked to private repo) |
+| `maps/weekly-coach-log.md` | Machine-readable summary log, one block per plan week — PostHog hook scans this (gitignored, symlinked to private repo) |
+| `maps/immunity-map.md` | Tentative explanations, tests and dated corrections for persistent difficulties (gitignored, symlinked to private repo) |
+| `maps/intervention-ledger.md` | Coach interventions by type and verified outcome. §1 standing register (rewritten each run: what lands, what doesn't, retired reads) + §2 rolling table, last 6 weeks (gitignored, symlinked to private repo) |
+| `maps/strengths.md` | Demonstrated strengths, conditions, limits and retracted reads (gitignored, symlinked to private repo) |
 | `maps/intervention-archive.md` | Frozen verbatim ledger trail for weeks aged out of §2 — never rewritten (gitignored, symlinked to private repo) |
 | `.claude/skills/shopping-assist/SKILL.md` | Pre-purchase advisor — slash `/shopping-assist <product>` |
 | `.claude/skills/shopping-reccos/SKILL.md` | Proactive discovery — slash `/reccos [topic]` |
